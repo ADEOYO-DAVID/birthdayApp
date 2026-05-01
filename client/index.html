@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Birthday Reminder App</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffe0ec, #fff3f3);
+    }
+    .card {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 420px;
+    }
+    h1 { text-align: center; color: #e05c5c; margin-bottom: 8px; }
+    p.subtitle { text-align: center; color: #888; margin-bottom: 24px; font-size: 14px; }
+    label { display: block; margin-bottom: 6px; color: #555; font-size: 14px; }
+    input {
+      width: 100%;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #e05c5c;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover { background: #c94848; }
+    #message { text-align: center; margin-top: 16px; font-size: 14px; }
+    .success { color: green; }
+    .error { color: red; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🎂 Birthday App</h1>
+    <p class="subtitle">Register to receive a birthday surprise!</p>
+
+    <label for="username">Username</label>
+    <input type="text" id="username" placeholder="e.g. John Doe" />
+
+    <label for="email">Email Address</label>
+    <input type="email" id="email" placeholder="e.g. john@example.com" />
+
+    <label for="dob">Date of Birth</label>
+    <input type="date" id="dob" />
+
+    <button onclick="registerUser()">Register 🎉</button>
+    <p id="message"></p>
+  </div>
+
+  <script>
+    async function registerUser() {
+      const username = document.getElementById('username').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const dateOfBirth = document.getElementById('dob').value;
+      const message = document.getElementById('message');
+
+      if (!username || !email || !dateOfBirth) {
+        message.textContent = 'Please fill in all fields.';
+        message.className = 'error';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/users/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, dateOfBirth }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          message.textContent = '🎉 Registered successfully!';
+          message.className = 'success';
+        } else {
+          message.textContent = data.message || 'Something went wrong.';
+          message.className = 'error';
+        }
+      } catch (err) {
+        message.textContent = 'Network error. Please try again.';
+        message.className = 'error';
+      }
+    }
+  </script>
+</body>
+</html>
